@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BetterFeed</string>
+    <string name="app_name">SetupFeed</string>
     <string name="tagline">Stop peeling your eyes. Give ’em a break.</string>
 
     <!-- Shown by Android in Settings > Accessibility. -->
@@ -92,7 +92,7 @@
     <string name="notif_action_resume">Resume now</string>
 
     <string name="nav_up">Back</string>
-    <string name="launch_instagram_label">Instagram (BetterFeed)</string>
+    <string name="launch_instagram_label">BetterFeed</string>
     <string name="launch_needs_grant">Grant the permission over ADB first (see the steps), then try again.</string>
     <string name="launch_no_instagram">Instagram is not installed.</string>
 </resources>

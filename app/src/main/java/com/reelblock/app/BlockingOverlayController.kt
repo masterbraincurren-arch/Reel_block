@@ -56,10 +56,11 @@ class BlockingOverlayController(private val service: AccessibilityService) {
         )
     }
 
-    /** Show [message], [heightPx] tall from the top of the screen. A
-     *  screen already up just takes the new message and a fresh timer. */
-    fun showBlocked(message: BlockMessage, heightPx: Int) {
-        handler.post { showNow(message, heightPx) }
+    /** Show [message] from [topPx] down, [heightPx] tall (below the status
+     *  bar, above Instagram's tabs). A screen already up just takes the
+     *  new message and a fresh timer. */
+    fun showBlocked(message: BlockMessage, topPx: Int, heightPx: Int) {
+        handler.post { showNow(message, topPx, heightPx) }
     }
 
     /** Kept for callers: the screen now ends on a tap, tab tap, timeout or leaving Instagram. */
@@ -69,7 +70,7 @@ class BlockingOverlayController(private val service: AccessibilityService) {
         handler.post { hideNow() }
     }
 
-    private fun showNow(message: BlockMessage, heightPx: Int) {
+    private fun showNow(message: BlockMessage, topPx: Int, heightPx: Int) {
         val v = coverView()
         v.findViewById<TextView>(R.id.blocking_emoji).text = message.emoji
         v.findViewById<TextView>(R.id.blocking_main).text = message.text
@@ -79,8 +80,9 @@ class BlockingOverlayController(private val service: AccessibilityService) {
         view?.let {
             try {
                 val lp = it.layoutParams as WindowManager.LayoutParams
-                if (lp.height != heightPx) {
+                if (lp.height != heightPx || lp.y != topPx) {
                     lp.height = heightPx
+                    lp.y = topPx
                     wm.updateViewLayout(it, lp)
                 }
             } catch (t: Throwable) {
@@ -96,6 +98,7 @@ class BlockingOverlayController(private val service: AccessibilityService) {
             PixelFormat.OPAQUE,
         ).apply {
             gravity = Gravity.TOP
+            y = topPx
             title = "BetterFeedBlock"
         }
         try {

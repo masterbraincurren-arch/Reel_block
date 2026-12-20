@@ -1143,13 +1143,25 @@ class ReelBlockerService : AccessibilityService() {
     private var lastMessage: BlockMessage? = null
     private var lastMessageAt = 0L
 
-    /** The block screen stops at the top of Instagram's bottom bar. */
-    private fun coverHeight(): Int {
-        val wm = getSystemService(WindowManager::class.java)
-        val screenH = wm?.currentWindowMetrics?.bounds?.height()
-            ?: resources.displayMetrics.heightPixels
-        val navBar = wm?.currentWindowMetrics?.windowInsets
-            ?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
+    /** The block screen starts below the status bar (and any camera cutout). */
+    private fun coverTop(): Int {
+        val fallback = (24 * resources.displayMetrics.density).toInt()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return fallback
+        val insets = getSystemService(WindowManager::class.java)?.currentWindowMetrics?.windowInsets
+            ?.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars() or WindowInsets.Type.displayCutout())
+        return insets?.top?.takeIf { it > 0 } ?: fallback
+    }
+
+    /** ...and stops at the top of Instagram's bottom bar. */
+    private fun coverBottom(): Int {
+        var screenH = resources.displayMetrics.heightPixels
+        var navBar = 0
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getSystemService(WindowManager::class.java)?.currentWindowMetrics?.let {
+                screenH = it.bounds.height()
+                navBar = it.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+            }
+        }
         val height = TabBarEdge.coverHeight(screenH, navBar, resources.displayMetrics.density, settings.tabBarTop)
         if (height != settings.tabBarTop && TabBarEdge.top == height) settings.tabBarTop = height
         return height
@@ -1165,7 +1177,9 @@ class ReelBlockerService : AccessibilityService() {
         // Two triggers for one block share a message.
         val message = lastMessage?.takeIf { now - lastMessageAt < MESSAGE_REUSE_MS }
             ?: messages.next().also { lastMessage = it; lastMessageAt = now }
-        overlay.showBlocked(message, coverHeight())
+        val bottom = coverBottom()
+        val top = coverTop().coerceIn(0, bottom / 3)
+        overlay.showBlocked(message, top, bottom - top)
         if (feedCovers.isShowing) {
             feedHold.start(SystemClock.uptimeMillis())
             handler.removeCallbacks(feedHoldEnd)
