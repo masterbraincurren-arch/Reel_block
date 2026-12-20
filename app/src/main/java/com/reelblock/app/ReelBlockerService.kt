@@ -21,6 +21,8 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.Display
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -346,6 +348,7 @@ class ReelBlockerService : AccessibilityService() {
             }
         }
 
+        messages.noteInstagramActive(SystemClock.uptimeMillis())
         if (onHomeFeed) scheduleFeedRefresh()
         if (settings.isActive()) watchReelPager(event)
 
@@ -431,6 +434,11 @@ class ReelBlockerService : AccessibilityService() {
             sourceViewId = tapSourceId,
             eventAgeMs = SystemClock.uptimeMillis() - event.eventTime,
         )
+        // A tap on any other bottom tab ends the block screen; the Reels
+        // tab gets a fresh one. (Our own tab click is not a tap.)
+        if (navEventTab != null && navEventScreen != null && !freshReelsTap &&
+            SystemClock.uptimeMillis() - lastBounceAt > TAB_TAP_AFTER_BOUNCE_MS
+        ) overlay.hide()
         if (freshReelsTap) showBlockCover()
         if (navEventTab != null) {
             Log.d(TAG, "tap tab=$navEventTab type=${event.eventType} age=${SystemClock.uptimeMillis() - event.eventTime}ms fresh=$freshReelsTap src=$tapSourceId cls=$eventClassName")
@@ -1025,7 +1033,7 @@ class ReelBlockerService : AccessibilityService() {
     // ---- Off while you pay ----
     // Payment apps refuse to work while an accessibility service is on, so
     // this one switches itself off a minute after you leave Instagram. The
-    // Reel It In launcher icon switches it back on (see AccessibilityToggle).
+    // BetterFeed launcher icon switches it back on (see AccessibilityToggle).
 
     private var autoOffPosted = false
 
@@ -1131,13 +1139,33 @@ class ReelBlockerService : AccessibilityService() {
         }
     }
 
+    private val messages = MessageRotation()
+    private var lastMessage: BlockMessage? = null
+    private var lastMessageAt = 0L
+
+    /** The block screen stops at the top of Instagram's bottom bar. */
+    private fun coverHeight(): Int {
+        val wm = getSystemService(WindowManager::class.java)
+        val screenH = wm?.currentWindowMetrics?.bounds?.height()
+            ?: resources.displayMetrics.heightPixels
+        val navBar = wm?.currentWindowMetrics?.windowInsets
+            ?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
+        val height = TabBarEdge.coverHeight(screenH, navBar, resources.displayMetrics.density, settings.tabBarTop)
+        if (height != settings.tabBarTop && TabBarEdge.top == height) settings.tabBarTop = height
+        return height
+    }
+
     /**
      * The block cover, plus a hold on the Home-feed covers so the feed's
      * reels stay covered while the block bounces the user back to Home.
      */
     private fun showBlockCover() {
         if (igAway) return
-        overlay.showBlocked()
+        val now = SystemClock.uptimeMillis()
+        // Two triggers for one block share a message.
+        val message = lastMessage?.takeIf { now - lastMessageAt < MESSAGE_REUSE_MS }
+            ?: messages.next().also { lastMessage = it; lastMessageAt = now }
+        overlay.showBlocked(message, coverHeight())
         if (feedCovers.isShowing) {
             feedHold.start(SystemClock.uptimeMillis())
             handler.removeCallbacks(feedHoldEnd)
@@ -1589,14 +1617,14 @@ class ReelBlockerService : AccessibilityService() {
     private var lastBounceAt = 0L
 
     /**
-     * The block: cover now, press Back once (the Home tab for the Reels
-     * tab), then swap the cover for a message card that stays until it
-     * is tapped. One attempt, no retries: a retry on top of the user's
-     * own Back is what used to close Instagram. False if a bounce just ran.
+     * The block: the block screen now, then Back once (the Home tab for
+     * the Reels tab). One attempt, no retries: a retry on top of the
+     * user's own Back is what used to close Instagram. False if a
+     * bounce just ran.
      */
     private fun bounce(screen: ScreenType, node: AccessibilityNodeInfo?): Boolean {
         val now = SystemClock.uptimeMillis()
-        if (now - lastBounceAt < BOUNCE_GAP_MS || overlay.isCardShowing) return false
+        if (now - lastBounceAt < BOUNCE_GAP_MS) return false
         lastBounceAt = now
         showBlockCover()
         handler.postDelayed({
@@ -1610,12 +1638,6 @@ class ReelBlockerService : AccessibilityService() {
                 performGlobalAction(GLOBAL_ACTION_BACK)
             }
         }, BACK_FRAME_DELAY_MS)
-        handler.postDelayed({
-            if (igAway) return@postDelayed
-            val n = settings.messageCounter
-            settings.messageCounter = (n + 1) % BlockMessages.all.size
-            overlay.showMessage(BlockMessages.at(n))
-        }, CARD_DELAY_MS)
         return true
     }
 
@@ -2207,7 +2229,8 @@ class ReelBlockerService : AccessibilityService() {
         // dispatched to WindowManager before performGlobalAction hits
         // AccessibilityManager, imperceptible to the user.
         private const val BACK_FRAME_DELAY_MS = 16L
-        private const val CARD_DELAY_MS = 350L
+        private const val MESSAGE_REUSE_MS = 600L
+        private const val TAB_TAP_AFTER_BOUNCE_MS = 800L
         private const val BOUNCE_GAP_MS = 1500L
         private const val AUTO_OFF_MS = 60_000L
         private const val DEFAULT_REELS_FALLBACK_TAB = "home"

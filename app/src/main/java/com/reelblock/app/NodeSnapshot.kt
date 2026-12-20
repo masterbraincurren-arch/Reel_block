@@ -84,8 +84,14 @@ private fun copyNode(node: AccessibilityNodeInfo, depth: Int, maxDepth: Int): No
             }
         }
     }
+    val viewId = node.viewIdResourceName
+    if (viewId != null && viewId.endsWith(":id/tab_bar")) {
+        val r = android.graphics.Rect()
+        node.getBoundsInScreen(r)
+        TabBarEdge.note(r.top, r.bottom)
+    }
     return NodeSnapshot(
-        viewIdResourceName = node.viewIdResourceName,
+        viewIdResourceName = viewId,
         contentDescription = node.contentDescription?.toString(),
         text = node.text?.toString(),
         className = node.className?.toString(),

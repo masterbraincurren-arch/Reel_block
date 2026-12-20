@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 /**
- * Thin wrapper over SharedPreferences for Reel It In's options. The
+ * Thin wrapper over SharedPreferences for BetterFeed's options. The
  * master switch is separate from the Accessibility-service enabled state
  * (which is owned by the OS) — it lets the user pause blocking without
  * having to flip the system-level toggle.
@@ -56,7 +56,7 @@ class SettingsStore(context: Context) {
     /** Blocking is on and not paused. */
     fun isActive(now: Long = System.currentTimeMillis()): Boolean = blockingEnabled && !isPaused(now)
 
-    /** Show the ongoing "Reel It In is on" notification. */
+    /** Show the ongoing "BetterFeed is on" notification. */
     var showNotification: Boolean
         get() = prefs.getBoolean(KEY_SHOW_NOTIFICATION, true)
         set(value) = prefs.edit().putBoolean(KEY_SHOW_NOTIFICATION, value).apply()
@@ -76,10 +76,10 @@ class SettingsStore(context: Context) {
         get() = prefs.getLong(KEY_COVER_PHOTO_VERSION, 0L)
         set(value) = prefs.edit().putLong(KEY_COVER_PHOTO_VERSION, value).apply()
 
-    /** Which message the next block card shows; rotates through all of them. */
-    var messageCounter: Int
-        get() = prefs.getInt("message_counter", 0)
-        set(value) = prefs.edit().putInt("message_counter", value).apply()
+    /** Where Instagram's bottom bar starts (pixels from the top); 0 = not seen yet. */
+    var tabBarTop: Int
+        get() = prefs.getInt(KEY_TAB_BAR_TOP, 0)
+        set(value) = prefs.edit().putInt(KEY_TAB_BAR_TOP, value).apply()
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -102,6 +102,7 @@ class SettingsStore(context: Context) {
         const val KEY_COVER_STYLE = "cover_style"
         const val KEY_COVER_COLOR = "cover_color"
         const val KEY_COVER_PHOTO_VERSION = "cover_photo_version"
+        const val KEY_TAB_BAR_TOP = "tab_bar_top"
 
         /** Keys whose change alters what gets blocked. */
         val POLICY_KEYS = setOf(

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One screen: title and status, Setup 1-2-3, Options, where to block, and the block screen. -->
+<!-- One screen: title and status, Setup 1-2-3, where to block, and the block screen. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_scroll"
@@ -117,6 +117,7 @@
 
         <!-- Step 2 -->
         <LinearLayout
+            android:id="@+id/row_step_2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
@@ -155,11 +156,13 @@
                     android:text="@string/step_2_body" />
             </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/step_2_button"
+                style="@style/RB.Switch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/step_allow" />
+                android:contentDescription="@string/toggle_notification"
+                app:switchMinWidth="52dp" />
         </LinearLayout>
 
         <View style="@style/RB.Divider" />
@@ -213,99 +216,6 @@
 
         <View style="@style/RB.Divider" />
 
-        <!-- ===== Options ===== -->
-        <TextView
-            style="@style/RB.Section"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
-            android:layout_marginBottom="12dp"
-            android:text="@string/section_options" />
-
-        <View style="@style/RB.Divider" />
-
-        <LinearLayout
-            android:id="@+id/row_block"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="18dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RB.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/option_block_title" />
-
-                <TextView
-                    style="@style/RB.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/option_block_body" />
-            </LinearLayout>
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_blocking"
-                style="@style/RB.Switch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/toggle_blocking"
-                app:switchMinWidth="52dp" />
-        </LinearLayout>
-
-        <View style="@style/RB.Divider" />
-
-        <LinearLayout
-            android:id="@+id/row_notification"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="18dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RB.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/option_notif_title" />
-
-                <TextView
-                    style="@style/RB.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/option_notif_body" />
-            </LinearLayout>
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_notification"
-                style="@style/RB.Switch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/toggle_notification"
-                app:switchMinWidth="52dp" />
-        </LinearLayout>
-
-        <View style="@style/RB.Divider" />
-
         <!-- ===== Where ===== -->
         <TextView
             style="@style/RB.Section"
@@ -314,47 +224,6 @@
             android:layout_marginTop="48dp"
             android:layout_marginBottom="12dp"
             android:text="@string/section_places" />
-
-        <View style="@style/RB.Divider" />
-
-        <LinearLayout
-            android:id="@+id/row_reels"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="18dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/RB.Title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/place_reels_title" />
-
-                <TextView
-                    style="@style/RB.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/place_reels_body" />
-            </LinearLayout>
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_reels"
-                style="@style/RB.Switch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/toggle_reels_tab"
-                app:switchMinWidth="52dp" />
-        </LinearLayout>
 
         <View style="@style/RB.Divider" />
 
